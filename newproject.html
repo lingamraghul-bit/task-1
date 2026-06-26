@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --secondary: #7C3AED;
+            --success: #22C55E;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-light: #0f1010;
+            --border: #E2E8F0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --background: #0f172a;
+            --surface: #1e293b;
+            --text-dark: #f1f5f9;
+            --text-light: #cbd5e1;
+            --border: #334155;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: var(--surface);
+            padding: 30px 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: var(--primary);
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .dark-mode-toggle {
+            background: var(--background);
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .dark-mode-toggle:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--background);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.1));
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid var(--border);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card.danger .stat-value {
+            color: var(--danger);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--background);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* Add Student Section */
+        .add-student-section {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .add-student-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .add-student-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .table-section h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--background);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .search-bar::before {
+            content: "🔍";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: var(--background);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--background);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-present {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .status-absent {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .attendance-percentage {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+            margin-top: 30px;
+            font-size: 14px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--surface);
+            color: var(--text-dark);
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary);
+            min-width: 300px;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.danger {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .toast.remove {
+            animation: slideOut 0.3s ease;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            max-width: 400px;
+            width: 90%;
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 25px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            header h1 {
+                width: 100%;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .controls-grid,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-student-form {
+                grid-template-columns: 1fr;
+            }
+
+            .add-student-form .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            td, th {
+                padding: 10px;
+            }
+
+            .btn {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .toast {
+                min-width: 250px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .table-section {
+                padding: 15px;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            td, th {
+                padding: 8px;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        /* Loader */
+        .loader {
+            border: 4px solid var(--background);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📚 Attendance Management System</h1>
+            <div class="header-controls">
+                <button class="dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode">🌙</button>
+                <button class="btn btn-primary" id="exportBtn" title="Export to CSV">📥 Export CSV</button>
+                <button class="btn btn-secondary" id="printBtn" title="Print Attendance">🖨️ Print</button>
+            </div>
+        </header>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <div class="controls-grid">
+                <div class="input-group">
+                    <label for="classSelector">Select Class</label>
+                    <select id="classSelector">
+                        <option value="">-- Choose a Class --</option>
+                        <option value="CSE-A">CSE-A</option>
+                        <option value="CSE-B">CSE-B</option>
+                        <option value="IT-A">IT-A</option>
+                        <option value="ECE-A">ECE-A</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" id="totalStudents">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">Present Today</div>
+                <div class="stat-value" id="presentCount">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-label">Absent Today</div>
+                <div class="stat-value" id="absentCount">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Attendance %</div>
+                <div class="stat-value" id="classAttendance">0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="attendanceProgressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Student Section -->
+        <div class="add-student-section" id="addStudentSection" style="display: none;">
+            <h2>➕ Add New Student</h2>
+            <div class="add-student-form">
+                <div class="input-group">
+                    <label for="rollNumberInput">Roll Number</label>
+                    <input type="text" id="rollNumberInput" placeholder="e.g., 101">
+                </div>
+                <div class="input-group">
+                    <label for="studentNameInput">Student Name</label>
+                    <input type="text" id="studentNameInput" placeholder="e.g., John Doe">
+                </div>
+                <button class="btn btn-primary" id="addStudentBtn">Add Student</button>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-section" id="tableSection" style="display: none;">
+            <h2>📋 Student Attendance</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by name or roll number...">
+            </div>
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Student Name</th>
+                        <th>Attendance %</th>
+                        <th>Today Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">📭</div>
+                <div class="empty-state-text">No students in this class yet</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>✨ Developed for Classroom Attendance Management | © 2024</p>
+        </footer>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">Confirm Delete</div>
+            <div class="modal-body">Are you sure you want to delete this student? This action cannot be undone.</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===================== DATA MANAGEMENT =====================
+        class AttendanceTracker {
+            constructor() {
+                this.currentClass = null;
+                this.data = this.loadFromStorage();
+                this.init();
+            }
+
+            init() {
+                if (!this.data.classes) {
+                    this.data = {
+                        classes: {
+                            'CSE-A': { students: [] },
+                            'CSE-B': { students: [] },
+                            'IT-A': { students: [] },
+                            'ECE-A': { students: [] }
+                        },
+                        darkMode: false
+                    };
+                    this.saveToStorage();
+                }
+            }
+
+            loadFromStorage() {
+                const stored = localStorage.getItem('attendanceData');
+                return stored ? JSON.parse(stored) : {};
+            }
+
+            saveToStorage() {
+                localStorage.setItem('attendanceData', JSON.stringify(this.data));
+            }
+
+            selectClass(className) {
+                this.currentClass = className;
+                this.render();
+            }
+
+            addStudent(rollNumber, studentName) {
+                if (!this.currentClass) {
+                    showToast('Please select a class first', 'warning');
+                    return false;
+                }
+
+                if (!rollNumber.trim() || !studentName.trim()) {
+                    showToast('Please fill in all fields', 'danger');
+                    return false;
+                }
+
+                const exists = this.data.classes[this.currentClass].students.some(
+                    s => s.rollNumber === rollNumber
+                );
+
+                if (exists) {
+                    showToast('Roll number already exists', 'danger');
+                    return false;
+                }
+
+                this.data.classes[this.currentClass].students.push({
+                    rollNumber,
+                    studentName,
+                    totalClasses: 0,
+                    presents: 0,
+                    todayStatus: null
+                });
+
+                this.saveToStorage();
+                showToast(`Student ${studentName} added successfully`, 'success');
+                return true;
+            }
+
+            deleteStudent(rollNumber) {
+                this.data.classes[this.currentClass].students = 
+                    this.data.classes[this.currentClass].students.filter(
+                        s => s.rollNumber !== rollNumber
+                    );
+                this.saveToStorage();
+                showToast('Student deleted successfully', 'success');
+            }
+
+            markAttendance(rollNumber, status) {
+                const student = this.data.classes[this.currentClass].students.find(
+                    s => s.rollNumber === rollNumber
+                );
+                
+                if (student) {
+                    if (student.todayStatus === null) {
+                        student.totalClasses++;
+                    }
+
+                    if (status === 'present') {
+                        if (student.todayStatus !== 'present') {
+                            student.presents++;
+                        }
+                        student.todayStatus = 'present';
+                    } else {
+                        if (student.todayStatus === 'present') {
+                            student.presents--;
+                        }
+                        student.todayStatus = 'absent';
+                    }
+
+                    this.saveToStorage();
+                    return true;
+                }
+                return false;
+            }
+
+            getAttendancePercentage(student) {
+                if (student.totalClasses === 0) return 0;
+                return ((student.presents / student.totalClasses) * 100).toFixed(2);
+            }
+
+            getClassStats() {
+                if (!this.currentClass) return { total: 0, present: 0, absent: 0, percentage: 0 };
+
+                const students = this.data.classes[this.currentClass].students;
+                const total = students.length;
+                const present = students.filter(s => s.todayStatus === 'present').length;
+                const absent = students.filter(s => s.todayStatus === 'absent').length;
+
+                let totalPercentage = 0;
+                if (total > 0) {
+                    totalPercentage = (students.reduce((sum, s) => sum + parseFloat(this.getAttendancePercentage(s)), 0) / total).toFixed(2);
+                }
+
+                return { total, present, absent, percentage: totalPercentage };
+            }
+
+            render() {
+                this.updateUI();
+            }
+
+            updateUI() {
+                const stats = this.getClassStats();
+                document.getElementById('totalStudents').textContent = stats.total;
+                document.getElementById('presentCount').textContent = stats.present;
+                document.getElementById('absentCount').textContent = stats.absent;
+                document.getElementById('classAttendance').textContent = stats.percentage + '%';
+                document.getElementById('attendanceProgressFill').style.width = stats.percentage + '%';
+
+                this.renderTable();
+            }
+
+            renderTable() {
+                const tableBody = document.getElementById('tableBody');
+                const emptyState = document.getElementById('emptyState');
+                const students = this.data.classes[this.currentClass].students;
+
+                if (students.length === 0) {
+                    tableBody.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                tableBody.innerHTML = students.map(student => `
+                    <tr>
+                        <td><strong>${student.rollNumber}</strong></td>
+                        <td>${student.studentName}</td>
+                        <td>
+                            <span class="attendance-percentage">${this.getAttendancePercentage(student)}%</span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${student.todayStatus ? 'status-' + student.todayStatus : 'status-absent'}">
+                                ${student.todayStatus ? (student.todayStatus === 'present' ? '✓ Present' : '✗ Absent') : 'Not Marked'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-small" onclick="tracker.markAndUpdate('${student.rollNumber}', 'present')">✓ Present</button>
+                                <button class="btn btn-danger btn-small" onclick="tracker.markAndUpdate('${student.rollNumber}', 'absent')">✗ Absent</button>
+                                <button class="btn btn-secondary btn-small" onclick="showDeleteModal('${student.rollNumber}', '${student.studentName}')">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            markAndUpdate(rollNumber, status) {
+                this.markAttendance(rollNumber, status);
+                this.updateUI();
+                showToast(status === 'present' ? 'Marked as Present' : 'Marked as Absent', 'success');
+            }
+
+            toggleDarkMode() {
+                document.body.classList.toggle('dark-mode');
+                this.data.darkMode = document.body.classList.contains('dark-mode');
+                this.saveToStorage();
+            }
+
+            filterStudents(query) {
+                const students = this.data.classes[this.currentClass].students;
+                return students.filter(s => 
+                    s.studentName.toLowerCase().includes(query.toLowerCase()) ||
+                    s.rollNumber.includes(query)
+                );
+            }
+
+            exportToCSV() {
+                if (!this.currentClass) {
+                    showToast('Please select a class', 'warning');
+                    return;
+                }
+
+                const students = this.data.classes[this.currentClass].students;
+                let csv = 'Roll Number,Student Name,Attendance %,Today Status\n';
+                
+                students.forEach(s => {
+                    csv += `${s.rollNumber},"${s.studentName}",${this.getAttendancePercentage(s)},"${s.todayStatus || 'Not Marked'}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${this.currentClass}-attendance.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showToast('Attendance exported successfully', 'success');
+            }
+
+            printAttendance() {
+                if (!this.currentClass) {
+                    showToast('Please select a class', 'warning');
+                    return;
+                }
+
+                const students = this.data.classes[this.currentClass].students;
+                let html = `<html><head><title>${this.currentClass} Attendance</title><style>
+                    body { font-family: Arial; margin: 20px; }
+                    h1 { color: #4F46E5; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+                    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                    th { background-color: #f0f0f0; }
+                </style></head><body>`;
+                html += `<h1>Attendance Report - ${this.currentClass}</h1>`;
+                html += `<p>Generated on: ${new Date().toLocaleDateString()}</p>`;
+                html += `<table><tr><th>Roll No</th><th>Name</th><th>Attendance %</th><th>Status</th></tr>`;
+                
+                students.forEach(s => {
+                    html += `<tr><td>${s.rollNumber}</td><td>${s.studentName}</td><td>${this.getAttendancePercentage(s)}%</td><td>${s.todayStatus || 'Not Marked'}</td></tr>`;
+                });
+                
+                html += `</table></body></html>`;
+
+                const printWindow = window.open('', '', 'width=900,height=600');
+                printWindow.document.write(html);
+                printWindow.document.close();
+                printWindow.print();
+            }
+        }
+
+        // ===================== UTILITY FUNCTIONS =====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('remove');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showDeleteModal(rollNumber, studentName) {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('active');
+            
+            document.getElementById('confirmBtn').onclick = () => {
+                tracker.deleteStudent(rollNumber);
+                tracker.updateUI();
+                modal.classList.remove('active');
+            };
+        }
+
+        // ===================== EVENT LISTENERS =====================
+        let tracker;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            tracker = new AttendanceTracker();
+
+            // Apply dark mode preference
+            if (tracker.data.darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+
+            // Class Selector
+            document.getElementById('classSelector').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    tracker.selectClass(e.target.value);
+                    document.getElementById('addStudentSection').style.display = 'block';
+                    document.getElementById('tableSection').style.display = 'block';
+                } else {
+                    document.getElementById('addStudentSection').style.display = 'none';
+                    document.getElementById('tableSection').style.display = 'none';
+                }
+            });
+
+            // Add Student
+            document.getElementById('addStudentBtn').addEventListener('click', () => {
+                const rollNumber = document.getElementById('rollNumberInput').value;
+                const studentName = document.getElementById('studentNameInput').value;
+                
+                if (tracker.addStudent(rollNumber, studentName)) {
+                    document.getElementById('rollNumberInput').value = '';
+                    document.getElementById('studentNameInput').value = '';
+                    tracker.updateUI();
+                }
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const query = e.target.value;
+                const tableBody = document.getElementById('tableBody');
+                const students = tracker.filterStudents(query);
+
+                if (students.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px;">No students found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = students.map(student => `
+                    <tr>
+                        <td><strong>${student.rollNumber}</strong></td>
+                        <td>${student.studentName}</td>
+                        <td>
+                            <span class="attendance-percentage">${tracker.getAttendancePercentage(student)}%</span>
+                        </td>
+                        <td>
+                            <span class="status-badge ${student.todayStatus ? 'status-' + student.todayStatus : 'status-absent'}">
+                                ${student.todayStatus ? (student.todayStatus === 'present' ? '✓ Present' : '✗ Absent') : 'Not Marked'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-small" onclick="tracker.markAndUpdate('${student.rollNumber}', 'present')">✓ Present</button>
+                                <button class="btn btn-danger btn-small" onclick="tracker.markAndUpdate('${student.rollNumber}', 'absent')">✗ Absent</button>
+                                <button class="btn btn-secondary btn-small" onclick="showDeleteModal('${student.rollNumber}', '${student.studentName}')">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+
+            // Dark Mode Toggle
+            document.getElementById('darkModeToggle').addEventListener('click', () => {
+                tracker.toggleDarkMode();
+                const isDark = document.body.classList.contains('dark-mode');
+                document.getElementById('darkModeToggle').textContent = isDark ? '☀️' : '🌙';
+            });
+
+            // Export CSV
+            document.getElementById('exportBtn').addEventListener('click', () => {
+                tracker.exportToCSV();
+            });
+
+            // Print
+            document.getElementById('printBtn').addEventListener('click', () => {
+                tracker.printAttendance();
+            });
+
+            // Modal Controls
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                document.getElementById('confirmModal').classList.remove('active');
+            });
+
+            // Close modal on outside click
+            document.getElementById('confirmModal').addEventListener('click', (e) => {
+                if (e.target.id === 'confirmModal') {
+                    document.getElementById('confirmModal').classList.remove('active');
+                }
+            });
+
+            // Enter key for Add Student
+            document.getElementById('studentNameInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('addStudentBtn').click();
+                }
+            });
+
+            showToast('Welcome to Attendance Management System', 'success');
+        });
+    </script>
+</body>
+</html>

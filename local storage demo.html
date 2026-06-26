@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Local Storage Demo</h1>
+    <input type="text" id="name" placeholder="Enter your name">
+    <button onclick="savedata()">Save Data</button>
+    <button onclick="loadData()">Load Data</button>
+    <button onclick="deletedata()">Delete Data</button>
+    <h2 id="result"></h2>
+</body>
+<script>
+   
+    function savedata() {
+        let name = document.getElementById("name").value;
+        if (name===""){
+            alert("Please enter your name");
+            return;
+        }
+        localStorage.setItem("username", name);
+        alert("Data saved successfully: " + name);
+    }
+
+    function loadData() {
+        let name= localStorage.getItem("username");
+        if (name===""){
+            alert("No data found in local storage");
+            return;
+        }
+        document.getElementById("result").innerHTML = "name: " + name;
+    }
+    function deletedata() {
+        localStorage.removeItem("username");
+        alert("Data deleted successfully");
+    }
+</script>
+</html>

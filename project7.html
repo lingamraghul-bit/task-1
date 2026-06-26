@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class Attendance Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    padding:30px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#333;
+    margin-bottom:20px;
+}
+
+.top-section{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+select{
+    padding:10px;
+    border-radius:8px;
+    border:2px solid #667eea;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.stats{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#f4f7ff;
+    padding:15px 25px;
+    border-radius:12px;
+    text-align:center;
+    min-width:140px;
+}
+
+.card h3{
+    color:#555;
+}
+
+.card p{
+    font-size:24px;
+    font-weight:bold;
+    color:#667eea;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    overflow:hidden;
+}
+
+th{
+    background:#667eea;
+    color:white;
+    padding:14px;
+}
+
+td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+tr:hover{
+    background:#f9f9f9;
+}
+
+.btn{
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+    margin:2px;
+}
+
+.present{
+    background:#28a745;
+}
+
+.absent{
+    background:#dc3545;
+}
+
+.present:hover{
+    background:#218838;
+}
+
+.absent:hover{
+    background:#c82333;
+}
+
+.status-present{
+    color:#28a745;
+    font-weight:bold;
+}
+
+.status-absent{
+    color:#dc3545;
+    font-weight:bold;
+}
+
+.status-none{
+    color:#777;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+    .top-section{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    table{
+        font-size:14px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📚 Multi-Class Attendance Tracker</h1>
+
+    <div class="top-section">
+
+        <div>
+            <label><strong>Select Class:</strong></label>
+            <select id="classSelector">
+                <option value="CSE-A">CSE-A</option>
+                <option value="CSE-B">CSE-B</option>
+                <option value="IT-A">IT-A</option>
+            </select>
+        </div>
+
+        <div class="stats">
+
+            <div class="card">
+                <h3>Total</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Present</h3>
+                <p id="presentCount">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Absent</h3>
+                <p id="absentCount">0</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="attendanceTable"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+// Separate student lists for each class
+const classData = {
+
+    "CSE-A":[
+        "Arun","Bharath","Charan","Dinesh","Eswar"
+    ],
+
+    "CSE-B":[
+        "Gokul","Hari","Jeeva","Karthik","Lokesh"
+    ],
+
+    "IT-A":[
+        "Manoj","Naveen","Prakash","Rahul","Suresh"
+    ]
+};
+
+// Attendance stored separately
+const attendanceRecords = {};
+
+Object.keys(classData).forEach(className => {
+    attendanceRecords[className] = {};
+});
+
+const classSelector = document.getElementById("classSelector");
+const tableBody = document.getElementById("attendanceTable");
+
+function loadClassAttendance(){
+
+    const selectedClass = classSelector.value;
+
+    tableBody.innerHTML = "";
+
+    const students = classData[selectedClass];
+
+    students.forEach((student,index)=>{
+
+        const status =
+        attendanceRecords[selectedClass][student] || "Not Marked";
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${index+1}</td>
+            <td>${student}</td>
+            <td class="${getStatusClass(status)}">${status}</td>
+            <td>
+                <button class="btn present"
+                onclick="markAttendance('${selectedClass}','${student}','Present')">
+                Present
+                </button>
+
+                <button class="btn absent"
+                onclick="markAttendance('${selectedClass}','${student}','Absent')">
+                Absent
+                </button>
+            </td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+
+    updateStats();
+}
+
+function getStatusClass(status){
+
+    if(status==="Present")
+        return "status-present";
+
+    if(status==="Absent")
+        return "status-absent";
+
+    return "status-none";
+}
+
+function markAttendance(className,student,status){
+
+    attendanceRecords[className][student] = status;
+
+    loadClassAttendance();
+}
+
+function updateStats(){
+
+    const selectedClass = classSelector.value;
+
+    const students = classData[selectedClass];
+
+    let present = 0;
+    let absent = 0;
+
+    students.forEach(student=>{
+
+        const status =
+        attendanceRecords[selectedClass][student];
+
+        if(status==="Present")
+            present++;
+
+        if(status==="Absent")
+            absent++;
+    });
+
+    document.getElementById("totalStudents").textContent =
+    students.length;
+
+    document.getElementById("presentCount").textContent =
+    present;
+
+    document.getElementById("absentCount").textContent =
+    absent;
+}
+
+classSelector.addEventListener(
+    "change",
+    loadClassAttendance
+);
+
+loadClassAttendance();
+
+</script>
+
+</body>
+</html>
